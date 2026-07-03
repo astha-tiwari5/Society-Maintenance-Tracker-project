@@ -86,6 +86,7 @@ def register_post(
 
 @router.post("/logout")
 def logout(request: Request, csrf_token: str = Form("")):
-    # Accept logout from any authenticated session (token may not exist before first page load)
+    if not validate_csrf(request, csrf_token):
+        return RedirectResponse("/login", status_code=302)
     logout_user(request)
     return RedirectResponse("/login", status_code=302)

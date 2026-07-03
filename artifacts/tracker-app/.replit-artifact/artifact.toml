@@ -1,0 +1,27 @@
+kind = "web"
+previewPath = "/"
+title = "Society Tracker"
+version = "1.0.0"
+id = "artifacts/tracker-app"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 21472
+
+[services.development]
+run = "pnpm --filter @workspace/tracker-app run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/tracker-app", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/tracker-app/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "21472"
+BASE_PATH = "/"

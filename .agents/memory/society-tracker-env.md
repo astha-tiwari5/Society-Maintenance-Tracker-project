@@ -21,4 +21,10 @@ bcrypt.checkpw(plain.encode(), hashed.encode())
 ## FastAPI/Pydantic: no leading underscores in Form fields
 `_csrf_token: str = Form("")` raises `NameError: Fields must not use names with leading underscores`. Use `csrf_token: str = Form("")` and name the HTML input `csrf_token` too.
 
+## Proxy routing for Python apps
+There is no Python artifact type in `createArtifact`. To expose a Python/FastAPI app through Replit's proxy:
+1. `createArtifact({ artifactType: "react-vite", slug, previewPath: "/", title })` — registers a proxy slot and returns an assigned `PORT`.
+2. Replace the artifact's `package.json` `dev` script with the uvicorn command: `cd ../../<app-dir> && python -m uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --reload`.
+3. The managed artifact workflow (`artifacts/<slug>: web`) injects `PORT` automatically; the `${PORT:-8000}` fallback prevents failures when run locally without the injected var.
+
 **How to apply:** Any future Python/FastAPI work in this repo — watch for all three of these before first run.

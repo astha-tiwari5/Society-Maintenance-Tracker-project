@@ -1,0 +1,24 @@
+---
+name: Society Tracker env quirks
+description: Key gotchas discovered when building the FastAPI Society Maintenance Tracker in this monorepo.
+---
+
+**Why:** These were non-obvious failures that took multiple fix attempts.
+
+## DATABASE_URL conflict
+The Replit system environment has a PostgreSQL `DATABASE_URL` set for the Node.js api-server. The Society Tracker (SQLite) must explicitly override it in the workflow command:
+`DATABASE_URL='sqlite:///./society_tracker.db' python -m uvicorn ...`
+Using `load_dotenv(override=True)` alone is not enough because `.env` files cannot be written (Replit forbids writing to `.env`).
+
+## passlib + bcrypt incompatibility
+`passlib[bcrypt]==1.7.4` conflicts with `bcrypt>=4.0.0` (removed `__about__` attribute). Use `bcrypt` directly:
+```python
+import bcrypt
+bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
+bcrypt.checkpw(plain.encode(), hashed.encode())
+```
+
+## FastAPI/Pydantic: no leading underscores in Form fields
+`_csrf_token: str = Form("")` raises `NameError: Fields must not use names with leading underscores`. Use `csrf_token: str = Form("")` and name the HTML input `csrf_token` too.
+
+**How to apply:** Any future Python/FastAPI work in this repo — watch for all three of these before first run.

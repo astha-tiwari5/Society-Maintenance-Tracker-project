@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}My Complaints — Society Tracker{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>My Complaints</h1>
+  <a href="/resident/complaints/new" class="btn btn-primary">+ New Complaint</a>
+</div>
+
+{% if not complaints %}
+<div class="empty-state">
+  <p>You haven't raised any complaints yet.</p>
+  <a href="/resident/complaints/new" class="btn btn-primary">Raise a Complaint</a>
+</div>
+{% else %}
+<div class="table-wrapper">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Category</th>
+        <th>Description</th>
+        <th>Status</th>
+        <th>Priority</th>
+        <th>Raised On</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for c in complaints %}
+      <tr>
+        <td>{{ c.id }}</td>
+        <td><span class="badge badge-category">{{ c.category }}</span></td>
+        <td class="desc-cell">{{ c.description[:80] }}{% if c.description|length > 80 %}…{% endif %}</td>
+        <td><span class="badge status-{{ c.status | lower | replace(' ', '-') }}">{{ c.status }}</span></td>
+        <td><span class="badge priority-{{ c.priority | lower }}">{{ c.priority }}</span></td>
+        <td>{{ c.created_at.strftime("%d %b %Y") }}</td>
+        <td><a href="/resident/complaints/{{ c.id }}" class="btn btn-sm">View</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}

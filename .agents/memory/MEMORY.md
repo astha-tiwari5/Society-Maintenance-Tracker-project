@@ -1,0 +1,1 @@
+- [Society Tracker env quirks](society-tracker-env.md) — DATABASE_URL must be overridden in the workflow; bcrypt used directly (no passlib); CSRF field name must not start with underscore in FastAPI/Pydantic.

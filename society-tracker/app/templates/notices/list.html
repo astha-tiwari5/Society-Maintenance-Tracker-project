@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Notice Board — Society Tracker{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Notice Board</h1>
+  {% if user.role == "admin" %}
+  <a href="/notices/new" class="btn btn-primary">+ Post Notice</a>
+  {% endif %}
+</div>
+
+{% if not notices %}
+<div class="empty-state">
+  <p>No notices have been posted yet.</p>
+</div>
+{% else %}
+<div class="notices-list">
+  {% for notice in notices %}
+  <div class="notice-card {% if notice.is_important %}notice-important{% endif %}">
+    <div class="notice-header">
+      <h3>{{ notice.title }}</h3>
+      {% if notice.is_important %}
+      <span class="important-pin">&#128204; Important</span>
+      {% endif %}
+    </div>
+    <div class="notice-body">{{ notice.body }}</div>
+    <div class="notice-meta">
+      Posted by {{ notice.posted_by_user.name }} &middot; {{ notice.created_at.strftime("%d %b %Y, %I:%M %p") }}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

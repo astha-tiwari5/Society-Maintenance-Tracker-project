@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Complaint #{{ complaint.id }} — Admin{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>
+      Complaint #{{ complaint.id }}
+      {% if is_overdue %}<span class="overdue-tag">OVERDUE</span>{% endif %}
+    </h1>
+    <p class="subtitle">Raised by {{ complaint.resident.name }} (Flat {{ complaint.resident.flat_number or "—" }})</p>
+  </div>
+  <a href="/admin/complaints" class="btn btn-outline">Back to Complaints</a>
+</div>
+
+<div class="detail-grid">
+  <div class="detail-main">
+    <div class="detail-card">
+      <div class="detail-meta">
+        <span class="badge badge-category">{{ complaint.category }}</span>
+        <span class="badge status-{{ complaint.status | lower | replace(' ', '-') }}">{{ complaint.status }}</span>
+        <span class="badge priority-{{ complaint.priority | lower }}">{{ complaint.priority }} Priority</span>
+      </div>
+      <p class="detail-description">{{ complaint.description }}</p>
+      {% if complaint.photo_path %}
+      <div class="photo-preview">
+        <img src="{{ complaint.photo_path }}" alt="Complaint photo" />
+      </div>
+      {% endif %}
+      <div class="detail-dates">
+        <span>Raised: {{ complaint.created_at.strftime("%d %b %Y, %I:%M %p") }}</span>
+        {% if complaint.resolved_at %}
+        <span>Resolved: {{ complaint.resolved_at.strftime("%d %b %Y, %I:%M %p") }}</span>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if complaint.status != resolved_status %}
+    <div class="detail-card">
+      <h3>Update Status</h3>
+      {% if next_statuses %}
+      <form method="post" action="/admin/complaints/{{ complaint.id }}/update-status">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <div class="form-group">
+          <label>Move to Status</label>
+          <select name="new_status" required>
+            {% for s in next_statuses %}
+            <option value="{{ s }}">{{ s }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Note (optional)</label>
+          <textarea name="note" rows="3" placeholder="Add a note for the resident..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Update Status</button>
+      </form>
+      {% else %}
+      <p class="text-muted">No further status changes are allowed.</p>
+      {% endif %}
+    </div>
+
+    <div class="detail-card">
+      <h3>Set Priority</h3>
+      <form method="post" action="/admin/complaints/{{ complaint.id }}/update-priority">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <div class="form-group">
+          <label>Priority</label>
+          <select name="priority">
+            {% for p in all_priorities %}
+            <option value="{{ p }}" {% if complaint.priority == p %}selected{% endif %}>{{ p }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <button type="submit" class="btn btn-outline">Save Priority</button>
+      </form>
+    </div>
+    {% else %}
+    <div class="alert alert-info">
+      This complaint is resolved and locked. No further changes are allowed.
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="detail-sidebar">
+    <div class="detail-card">
+      <h3>Status History</h3>
+      <div class="history-list">
+        {% for h in complaint.status_history %}
+        <div class="history-item">
+          <div class="history-arrow">
+            {% if h.old_status %}
+              <span class="badge status-{{ h.old_status | lower | replace(' ', '-') }}">{{ h.old_status }}</span>
+              <span class="arrow">&rarr;</span>
+            {% endif %}
+            <span class="badge status-{{ h.new_status | lower | replace(' ', '-') }}">{{ h.new_status }}</span>
+          </div>
+          {% if h.note %}
+          <p class="history-note">"{{ h.note }}"</p>
+          {% endif %}
+          <p class="history-meta">
+            by {{ h.changed_by_user.name }} &middot;
+            {{ h.created_at.strftime("%d %b %Y, %I:%M %p") }}
+          </p>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="detail-card">
+      <h3>Resident</h3>
+      <p><strong>{{ complaint.resident.name }}</strong></p>
+      <p>Flat: {{ complaint.resident.flat_number or "—" }}</p>
+      <p>Email: <a href="mailto:{{ complaint.resident.email }}">{{ complaint.resident.email }}</a></p>
+    </div>
+  </div>
+</div>
+{% endblock %}

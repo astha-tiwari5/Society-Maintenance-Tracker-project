@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Society Maintenance Tracker{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-brand">
+      <a href="/">&#127968; Society Tracker</a>
+    </div>
+    {% if user %}
+    <div class="nav-links">
+      {% if user.role == "admin" %}
+        <a href="/admin/dashboard" {% if request.url.path == "/admin/dashboard" %}class="active"{% endif %}>Dashboard</a>
+        <a href="/admin/complaints" {% if "/admin/complaints" in request.url.path %}class="active"{% endif %}>Complaints</a>
+      {% else %}
+        <a href="/resident/complaints" {% if "/resident/complaints" in request.url.path %}class="active"{% endif %}>My Complaints</a>
+      {% endif %}
+      <a href="/notices" {% if "/notices" in request.url.path %}class="active"{% endif %}>Notice Board</a>
+      <div class="nav-user">
+        <span class="user-info">{{ user.name }}{% if user.flat_number %} &middot; Flat {{ user.flat_number }}{% endif %}</span>
+        <span class="role-badge role-{{ user.role }}">{{ user.role }}</span>
+        <form method="post" action="/logout" style="display:inline">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token or '' }}" />
+          <button type="submit" class="btn-logout">Logout</button>
+        </form>
+      </div>
+    </div>
+    {% endif %}
+  </nav>
+
+  <div class="container">
+    {% block content %}{% endblock %}
+  </div>
+
+  <footer class="footer">
+    <p>&copy; 2024 Society Maintenance Tracker</p>
+  </footer>
+</body>
+</html>

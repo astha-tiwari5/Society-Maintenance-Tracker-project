@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — Society Tracker{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Admin Dashboard</h1>
+  <div class="header-actions">
+    <a href="/admin/complaints" class="btn btn-outline">View Complaints</a>
+    <a href="/notices/new" class="btn btn-primary">Post Notice</a>
+  </div>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card {% if overdue_count > 0 %}stat-card-danger{% endif %}">
+    <div class="stat-number">{{ overdue_count }}</div>
+    <div class="stat-label">Overdue Complaints</div>
+  </div>
+  {% for status in all_statuses %}
+  <div class="stat-card">
+    <div class="stat-number">{{ status_counts.get(status, 0) }}</div>
+    <div class="stat-label">{{ status }}</div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="dashboard-tables">
+  <div class="table-section">
+    <h2>Complaints by Status</h2>
+    <table class="data-table">
+      <thead>
+        <tr><th>Status</th><th>Count</th></tr>
+      </thead>
+      <tbody>
+        {% for status in all_statuses %}
+        <tr>
+          <td><span class="badge status-{{ status | lower | replace(' ', '-') }}">{{ status }}</span></td>
+          <td>{{ status_counts.get(status, 0) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="table-section">
+    <h2>Complaints by Category</h2>
+    <table class="data-table">
+      <thead>
+        <tr><th>Category</th><th>Count</th></tr>
+      </thead>
+      <tbody>
+        {% for cat in all_categories %}
+        <tr>
+          <td><span class="badge badge-category">{{ cat }}</span></td>
+          <td>{{ category_counts.get(cat, 0) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -2,18 +2,28 @@
 {% block title %}Admin Dashboard — Society Tracker{% endblock %}
 {% block content %}
 <div class="page-header">
-  <h1>Admin Dashboard</h1>
+  <div>
+    <h1>Admin Dashboard</h1>
+    <p class="subtitle">Overview of all society maintenance activity</p>
+  </div>
   <div class="header-actions">
-    <a href="/admin/complaints" class="btn btn-outline">View Complaints</a>
-    <a href="/notices/new" class="btn btn-primary">Post Notice</a>
+    <a href="/admin/complaints" class="btn btn-outline">All Complaints</a>
+    <a href="/notices/new" class="btn btn-primary">&#43; Post Notice</a>
   </div>
 </div>
 
 <div class="stats-grid">
-  <div class="stat-card {% if overdue_count > 0 %}stat-card-danger{% endif %}">
+  {% if overdue_count > 0 %}
+  <div class="stat-card stat-card-danger">
     <div class="stat-number">{{ overdue_count }}</div>
+    <div class="stat-label">Overdue (&gt;{{ overdue_days }}d)</div>
+  </div>
+  {% else %}
+  <div class="stat-card">
+    <div class="stat-number" style="color:var(--color-success)">0</div>
     <div class="stat-label">Overdue Complaints</div>
   </div>
+  {% endif %}
   {% for status in all_statuses %}
   <div class="stat-card">
     <div class="stat-number">{{ status_counts.get(status, 0) }}</div>
@@ -24,37 +34,45 @@
 
 <div class="dashboard-tables">
   <div class="table-section">
-    <h2>Complaints by Status</h2>
-    <table class="data-table">
-      <thead>
-        <tr><th>Status</th><th>Count</th></tr>
-      </thead>
-      <tbody>
-        {% for status in all_statuses %}
-        <tr>
-          <td><span class="badge status-{{ status | lower | replace(' ', '-') }}">{{ status }}</span></td>
-          <td>{{ status_counts.get(status, 0) }}</td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+    <div class="table-section-header">
+      <h2>By Status</h2>
+    </div>
+    <div class="table-wrapper">
+      <table class="data-table">
+        <thead>
+          <tr><th>Status</th><th style="text-align:right">Count</th></tr>
+        </thead>
+        <tbody>
+          {% for status in all_statuses %}
+          <tr>
+            <td><span class="badge status-{{ status | lower | replace(' ', '-') }}">{{ status }}</span></td>
+            <td style="text-align:right;font-weight:600">{{ status_counts.get(status, 0) }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
   </div>
 
   <div class="table-section">
-    <h2>Complaints by Category</h2>
-    <table class="data-table">
-      <thead>
-        <tr><th>Category</th><th>Count</th></tr>
-      </thead>
-      <tbody>
-        {% for cat in all_categories %}
-        <tr>
-          <td><span class="badge badge-category">{{ cat }}</span></td>
-          <td>{{ category_counts.get(cat, 0) }}</td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+    <div class="table-section-header">
+      <h2>By Category</h2>
+    </div>
+    <div class="table-wrapper">
+      <table class="data-table">
+        <thead>
+          <tr><th>Category</th><th style="text-align:right">Count</th></tr>
+        </thead>
+        <tbody>
+          {% for cat in all_categories %}
+          <tr>
+            <td><span class="badge badge-category">{{ cat }}</span></td>
+            <td style="text-align:right;font-weight:600">{{ category_counts.get(cat, 0) }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
   </div>
 </div>
 {% endblock %}

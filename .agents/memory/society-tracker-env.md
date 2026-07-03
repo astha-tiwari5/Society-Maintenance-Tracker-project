@@ -21,6 +21,16 @@ bcrypt.checkpw(plain.encode(), hashed.encode())
 ## FastAPI/Pydantic: no leading underscores in Form fields
 `_csrf_token: str = Form("")` raises `NameError: Fields must not use names with leading underscores`. Use `csrf_token: str = Form("")` and name the HTML input `csrf_token` too.
 
+## Production deployment for Python apps (web kind artifact)
+`kind = "web"` artifacts support `[services.production.run]` with `args` — they are NOT limited to `serve = "static"`. The `verifyAndReplaceArtifactToml` blocks changing `kind` but allows replacing `serve = "static"` + `publicDir` with a proper `[services.production.build]` (pip install) + `[services.production.run]` (uvicorn). After applying, user must **republish** to deploy the new run config.
+
+Production also needs:
+- `psycopg2-binary` in requirements.txt (system DATABASE_URL is PostgreSQL)
+- `postgres://` → `postgresql://` URL prefix fix for SQLAlchemy 2.x
+- `load_dotenv()` without `override=True` (don't clobber real prod env vars)
+- `SESSION_SECRET` secret maps to `SECRET_KEY` config var
+- Admin auto-seeded at startup (can't run seed_admin.py manually in prod)
+
 ## Proxy routing for Python apps
 There is no Python artifact type in `createArtifact`. To expose a Python/FastAPI app through Replit's proxy:
 1. `createArtifact({ artifactType: "react-vite", slug, previewPath: "/", title })` — registers a proxy slot and returns an assigned `PORT`.

@@ -1,31 +1,39 @@
-{% extends "base.html" %}
-{% block title %}Login — Society Tracker{% endblock %}
-{% block content %}
-<div class="auth-container">
-  <div class="auth-card">
-    <h1>Welcome Back</h1>
-    <p class="auth-subtitle">Society Maintenance Tracker</p>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login — Society Tracker</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="auth-page">
+    <div class="auth-card">
+      <div class="auth-logo">&#127968;</div>
+      <h1>Welcome Back</h1>
+      <p class="auth-subtitle">Society Maintenance Tracker</p>
 
-    {% if error %}
-    <div class="alert alert-error">{{ error }}</div>
-    {% endif %}
+      {% if error %}
+      <div class="alert alert-error">{{ error }}</div>
+      {% endif %}
 
-    <form method="post" action="/login">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
-      <div class="form-group">
-        <label for="email">Email</label>
-        <input type="email" id="email" name="email" required autofocus placeholder="you@example.com" />
-      </div>
-      <div class="form-group">
-        <label for="password">Password</label>
-        <input type="password" id="password" name="password" required placeholder="Your password" />
-      </div>
-      <button type="submit" class="btn btn-primary btn-full">Sign In</button>
-    </form>
+      <form method="post" action="/login">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <div class="form-group">
+          <label for="email">Email address</label>
+          <input type="email" id="email" name="email" required autofocus placeholder="you@example.com" />
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" required placeholder="Enter your password" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Sign In</button>
+      </form>
 
-    <p class="auth-switch">
-      Don't have an account? <a href="/register">Register here</a>
-    </p>
+      <p class="auth-switch">
+        Don't have an account? <a href="/register">Register here</a>
+      </p>
+    </div>
   </div>
-</div>
-{% endblock %}
+</body>
+</html>

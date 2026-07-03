@@ -1,10 +1,20 @@
 import os
 from dotenv import load_dotenv
 
-load_dotenv(override=True)  # override system env vars so local .env takes precedence
+# Load .env for local development only; do NOT override real environment variables
+load_dotenv()
 
-SECRET_KEY = os.getenv("SECRET_KEY", "dev-secret-key-change-in-production")
-DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./society_tracker.db")
+# SESSION_SECRET is the Replit-managed secret; SECRET_KEY is the fallback name
+SECRET_KEY = (
+    os.getenv("SESSION_SECRET")
+    or os.getenv("SECRET_KEY")
+    or "dev-secret-key-change-in-production"
+)
+
+_raw_db_url = os.getenv("DATABASE_URL", "sqlite:///./society_tracker.db")
+# SQLAlchemy 2.x requires "postgresql://" — Replit sometimes provides "postgres://"
+DATABASE_URL = _raw_db_url.replace("postgres://", "postgresql://", 1) if _raw_db_url.startswith("postgres://") else _raw_db_url
+
 OVERDUE_DAYS = int(os.getenv("OVERDUE_DAYS", "5"))
 
 ADMIN_EMAIL = os.getenv("ADMIN_EMAIL", "admin@society.com")

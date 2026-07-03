@@ -10,18 +10,23 @@ name = "web"
 paths = [ "/" ]
 localPort = 21472
 
+[services.env]
+PORT = "21472"
+BASE_PATH = "/"
+
 [services.development]
 run = "pnpm --filter @workspace/tracker-app run dev"
 
 [services.production]
-build = [ "pnpm", "--filter", "@workspace/tracker-app", "run", "build" ]
-serve = "static"
-publicDir = "artifacts/tracker-app/dist/public"
 
-[[services.production.rewrites]]
-from = "/*"
-to = "/index.html"
+[services.production.build]
+args = ["pip", "install", "-r", "society-tracker/requirements.txt"]
 
-[services.env]
+[services.production.run]
+args = ["bash", "-c", "cd society-tracker && python -m uvicorn app.main:app --host 0.0.0.0 --port 21472"]
+
+[services.production.run.env]
 PORT = "21472"
-BASE_PATH = "/"
+
+[services.production.health.startup]
+path = "/login"
